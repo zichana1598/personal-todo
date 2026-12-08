@@ -1,18 +1,20 @@
+import './App.css'
+
 function App() {
   return (
     <>
-      <header>
+      <header className="home-header">
         <h1>Personal Todo</h1>
-        <button>Login</button>
+        <button className="home-login">Log in</button>
       </header>
-      <main>
-        <section>
+      <main className="home-main">
+        <section className="home-intro">
           <h2>What can you do?</h2>
           <p>You can manage YOURSELF</p>
         </section>
-        <section>
+        <section className="home-features">
           <p>Manage Todo</p>
-          <p>Look up and Scrap News</p>
+          <p>Browse and save news articles</p>
         </section>
       </main>
       <footer></footer>
