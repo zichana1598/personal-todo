@@ -1,11 +1,20 @@
-import './App.css'
+import "./App.css";
+import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { auth } from "./firebase";
 
 function App() {
+  async function handleLogin() {
+    const provider = new GoogleAuthProvider();
+    const result = await signInWithPopup(auth, provider);
+
+    console.log(result.user);
+  }
+
   return (
     <>
       <header className="home-header">
         <h1>Personal Todo</h1>
-        <button className="home-login">Log in</button>
+        <button className="home-login" onClick={handleLogin}>Log in</button>
       </header>
       <main className="home-main">
         <section className="home-intro">
