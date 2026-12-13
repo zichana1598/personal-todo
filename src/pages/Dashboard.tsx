@@ -1,18 +1,26 @@
+import { useState } from "react";
+import type { AuthFeedback } from "../features/auth/useAuthSession";
 import type { User } from "firebase/auth";
 
 type DashboardProps = {
   user: Pick<User, "displayName" | "email">;
-  onLogout: () => void;
+  onLogout: () => Promise<AuthFeedback | null>;
   pending: boolean;
-  error: string | null;
 };
 
-export default function Dashboard({ user, onLogout, pending, error }: DashboardProps) {
+export default function Dashboard({ user, onLogout, pending }: DashboardProps) {
+  const [error, setError] = useState<AuthFeedback | null>(null);
+
+  async function handleLogout() {
+    setError(null);
+    setError(await onLogout());
+  }
+
   return (
     <>
       <header className="home-header">
         <h1>Personal Todo</h1>
-        <button type="button" className="home-login" onClick={onLogout} disabled={pending}>
+        <button type="button" className="home-login" onClick={handleLogout} disabled={pending}>
           Log out
         </button>
       </header>
@@ -23,7 +31,7 @@ export default function Dashboard({ user, onLogout, pending, error }: DashboardP
           {user.email && <p className="dashboard-email">{user.email}</p>}
         </section>
         {pending && <p role="status">Signing out…</p>}
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{error.message}</p>}
       </main>
     </>
   );

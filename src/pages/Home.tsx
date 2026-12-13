@@ -1,21 +1,15 @@
-type HomeProps = {
-  onLogin: () => void;
-  pending: boolean;
-  error: string | null;
-};
+import { Link } from "react-router";
 
-function Home({ onLogin, pending, error }: HomeProps) {
+function Home() {
   return (
     <>
       <header className="home-header">
         <h1>Personal Todo</h1>
-        <button type="button" className="home-login" onClick={onLogin} disabled={pending}>
+        <Link to="/login" className="home-login">
           Log in
-        </button>
+        </Link>
       </header>
       <main className="home-main">
-        {pending && <p role="status">Signing in…</p>}
-        {error && <p role="alert">{error}</p>}
         <section className="home-intro">
           <h2>What can you do?</h2>
           <p>You can manage YOURSELF</p>

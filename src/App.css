@@ -91,3 +91,53 @@
 .dashboard-email {
   overflow-wrap: anywhere;
 }
+
+a.home-login {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.login-back {
+  color: var(--color-accent);
+  font-weight: 650;
+}
+
+.login-main {
+  max-width: 30rem;
+}
+
+.login-card {
+  padding: clamp(1.25rem, 5vw, 2rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.login-card h2 {
+  margin-block: 0 0.5rem;
+}
+
+.login-card > p {
+  margin-block: 0 1.25rem;
+}
+
+.login-submit {
+  width: 100%;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+}
+
+.login-feedback {
+  min-block-size: 4.5em;
+  margin-block-start: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.login-feedback p {
+  margin: 0;
+}
+
+.login-feedback [role="alert"] {
+  color: #8d2424;
+}
