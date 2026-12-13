@@ -4,23 +4,24 @@
 
 - 완료 · React·TypeScript·Vite 프런트엔드 초기화
 - 완료 · 비로그인 메인 화면의 서비스 소개와 반응형 레이아웃
-- 다음 단계 · 로그인 버튼의 이벤트와 인증 흐름 연결. Todo·뉴스 조회·스크랩은 구현 예정이다.
+- 완료 · Home/Login/Dashboard 인증 흐름. Firefox에서 실제 Google 로그인·복원·로그아웃 및 비로그인 접근 제한을 확인했다. JCloud 배포 환경은 미검증이다. [인증 검증](verification.md#실제-firebase-환경)
+- 설계 확정 · Cloud Firestore, Todo 데이터와 처리 규칙, GeekNews·Hacker News 제공처, Vitest·Firebase Emulator 우선 사용. [설계 결정](decisions.md)
+- 미구현 · Todo CRUD·영속성, 뉴스 조회·스크랩, Security Rules, 실제 GoF 적용, 테스트 도구·Actions 구성, JCloud 배포.
 
 ## 예정
 
-1. 로그인 흐름을 구성한다. Firebase 데이터베이스와 인증 방식, 본인 데이터 구조·접근 권한을 결정한다.
-2. Todo 기본 흐름과 서비스 규칙, Firebase 권한 검증을 연결한다. 핵심 규칙 테스트 도구를 선정하고 GitHub Actions 빌드·테스트를 설정한다.
-3. 뉴스 소스와 연동 구성을 검토해 카테고리별 목록·원문 이동·스크랩을 연결한다.
-4. 각 기능에서 실제로 발견한 설계 문제에 패턴을 적용하고 검증한다. JCloud 외부 접속과 핵심 흐름을 확인하고 보고서·영상을 준비한다.
+1. Todo 및 Cloud Firestore 사용자별 저장·Rules를 함께 구현하고 검증한다.
+2. GeekNews 연동 조건을 확인하고 두 뉴스 제공처 및 스크랩을 연결한다.
+3. GoF 적용을 검증하고 Actions·JCloud와 제출물을 준비한다.
 
 ## 보류 및 미결
 
-Firebase 제품·로그인 제공자, UI 라이브러리 및 최종 UI, RSS와 공개 API 등 뉴스 소스, 추가 백엔드 필요 여부, 테스트 도구 최종 선택이 남아 있다. 검증 항목은 [서비스 검증 계획](verification.md#서비스-검증-계획)에 정리했다.
+GeekNews의 최종 CORS 응답, 외부 원문 링크 확보와 이용 조건을 바탕으로 중계 서버 도입 여부를 결정한다. [GeekNews 피드 검토](architecture.md#geeknews-피드-검토)
 
 ## 과제 체크리스트
 
 - [ ] 역할별 React 화면과 상태·이벤트 연결
-- [ ] Firebase Authentication 로그인·로그아웃과 인증 상태별 화면·기능
+- [x] Firebase Authentication 로그인·로그아웃과 인증 상태별 화면·기능
 - [ ] Firebase 주요 데이터 CRUD와 새로고침·재로그인 후 영속성
 - [ ] 사용자별 접근 범위, Firebase Security Rules 적용, 비로그인·본인·다른 계정 읽기·쓰기 검증
 - [ ] 서비스 규칙 및 잘못된 입력·로그인 실패·로딩·빈 목록·저장 실패 안내
