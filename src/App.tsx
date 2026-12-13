@@ -1,34 +1,32 @@
 import "./App.css";
-import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
-import { auth } from "./firebase";
+import { useAuthSession } from "./features/auth/useAuthSession";
+import Dashboard from "./pages/Dashboard";
+import Home from "./pages/Home";
 
 function App() {
-  async function handleLogin() {
-    const provider = new GoogleAuthProvider();
-    const result = await signInWithPopup(auth, provider);
+  const { user, initializationFailed, pending, error, login, logout } = useAuthSession();
 
-    console.log(result.user);
+  if (initializationFailed) {
+    return (
+      <main className="home-main">
+        <p role="alert">Could not initialize authentication. Check the app configuration and reload.</p>
+      </main>
+    );
   }
 
-  return (
-    <>
-      <header className="home-header">
-        <h1>Personal Todo</h1>
-        <button className="home-login" onClick={handleLogin}>Log in</button>
-      </header>
+  if (user === undefined) {
+    return (
       <main className="home-main">
-        <section className="home-intro">
-          <h2>What can you do?</h2>
-          <p>You can manage YOURSELF</p>
-        </section>
-        <section className="home-features">
-          <p>Manage Todo</p>
-          <p>Browse and save news articles</p>
-        </section>
+        <p role="status">Checking your sign-in status…</p>
       </main>
-      <footer></footer>
-    </>
-  );
+    );
+  }
+
+  if (user) {
+    return <Dashboard user={user} onLogout={logout} pending={pending} error={error} />;
+  }
+
+  return <Home onLogin={login} pending={pending} error={error} />;
 }
 
 export default App;
