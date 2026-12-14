@@ -35,6 +35,10 @@ JCloud는 정적 Vite 번들을 제공한다. 배포 시 `/login`과 `/dashboard
 - 뉴스 UI는 제공처의 피드 목록을 읽어 선택지를 렌더링한다. Adapter가 RSS/Atom 또는 API 응답을 공통 기사 모델로 변환하고 캐시 Decorator가 선택 피드의 요청을 합친다. FeedSession의 State 객체가 시작·재시도 동작과 늦은 응답 폐기를 담당한다. 스크랩은 피드 요청과 독립적이며 UID별 BookmarkFeed Subject가 상태 안내와 현재 뉴스·스크랩 화면에 같은 구독 결과를 발행한다.
 - 계정 전환·로그아웃 시 이전 UID의 구독을 해제하고 화면 데이터를 비운다. 이전 요청의 결과는 새 세션에 반영하지 않는다.
 
+## 빌드 및 자동화 검사
+
+[CI 워크플로](../.github/workflows/ci.yml)는 push와 pull request에서 Node.js 24와 Java 21로 설치·린트·빌드·테스트를 실행한다. Firebase SDK 설정은 앱을 브라우저에서 실행할 때 사용하며, 정적 빌드와 자동화 검사는 환경값 없이 실행된다. Rules 테스트 대상은 루프백 Firestore Emulator의 `demo-personal-todo`다. 뉴스 테스트는 HTTP 대역을 사용한다. 빌드 결과를 업로드하거나 Firebase·JCloud로 배포하는 단계는 없다.
+
 ## Dashboard UI
 
 헤더에 서비스명, 사용자 정보, 로그아웃을 배치하고 목록을 첫 콘텐츠로 표시한다. Todo 추가·편집은 같은 [네이티브 모달](../src/features/todo/TodoDialog.tsx)을 사용한다. 열면 제목 입력으로 포커스를 옮기고 닫으면 트리거로 복원한다. 저장 중에는 중복 요청과 닫기를 막아 실패 시 입력을 보존한다. 검증 오류는 폼에, 재시도 가능한 조회 오류는 해당 영역에 남는다.

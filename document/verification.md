@@ -102,6 +102,20 @@
 - 개발 서버는 `/personal-todo.svg`를 SVG MIME 타입으로 제공했고, 빌드의 HTML과 복사된 SVG가 같은 파일을 가리켰다. 새 Firefox 세션에서 SVG가 디코딩됐다. 브라우저가 과거 아이콘을 표시한 정확한 원인은 재현되지 않았으며, 새 경로를 사용해 이전 URL의 캐시와 분리했다.
 - `npm run build`, `npm run lint`, `npm test`(24개), `npm run test:rules`(23개), `git diff --check`를 통과했다.
 
+## GitHub Actions CI
+
+[워크플로](../.github/workflows/ci.yml)는 push 및 pull request에서 실행한다. Ubuntu 24.04, Node.js 24, Eclipse Temurin Java 21을 사용한다. npm 다운로드 캐시는 `package-lock.json`을 기준으로 관리하며, 잠금 파일에 따라 `npm ci`로 설치한다. 각 검사는 앞 단계가 성공한 경우에 실행한다. 실패 시 작업 결과는 실패다. 워크플로는 저장소 읽기 권한만 요청한다.
+
+| 검증 | 실제 결과 |
+| --- | --- |
+| 깨끗한 로컬 스냅샷의 `npm ci` | Node.js 24.19.0, npm 11.17.0에서 성공. 설치 시 감사 경고 19건(중간 14, 높음 5)이 출력됐다. 별도 `npm audit --omit=dev`에서는 높음 4건이 보고됐다. 기존 의존성을 변경하지 않았다. |
+| `npm run lint`, `npm run build` | `.env.local`과 `VITE_FIREBASE_*`가 없는 상태에서 통과 |
+| `npm test` | 24개 통과. 뉴스 요청에는 테스트 대역 사용 |
+| `npm run test:rules` | 로컬 OpenJDK 21에서 23개 통과. `127.0.0.1:8080`의 `demo-personal-todo`만 사용 |
+| GitHub Actions 원격 실행 | 미검증. 워크플로를 포함한 커밋을 푸시한 뒤 Actions의 **CI** 실행에서 커밋 SHA, 각 단계, 최종 결과를 확인한다. |
+
+CI에는 저장소 Secrets 또는 Variables 설정이 필요하지 않다. Firebase 웹 설정은 클라이언트가 프로젝트에 연결하는 데 쓰는 값이며, 서비스 계정 키나 비밀번호는 별개다. 자동화에는 두 종류 모두 전달하지 않는다. 원격 검증의 설치 단계는 npm 레지스트리와 Emulator 바이너리 배포처에 접속할 수 있어야 한다.
+
 ## 서비스 검증 계획
 
 | 대상 | 준비 및 예상 결과 | 상태 |
@@ -110,5 +124,5 @@
 | 핵심 규칙·영속성 | 서비스 규칙 구현 후 대표 입력·예외를 자동화하고 새로고침과 재로그인 후 데이터가 유지되는지 확인한다. | 미검증 |
 | 인증과 접근 권한 | Firebase 설정 후 비로그인·본인·다른 계정으로 보호 데이터 읽기·쓰기를 시도한다. 본인만 성공하고 거절된 요청이 기존 데이터를 변경하지 않아야 한다. | 미검증 |
 | GoF 디자인 패턴 | 패턴별 참여 요소와 협력 관계가 실제 서비스에서 동작하는지 확인하고 관련 테스트 결과를 [패턴 문서](patterns/README.md)에 연결한다. | 미검증 |
-| GitHub Actions | 테스트 구성이 준비되면 빌드와 핵심 테스트의 워크플로 실행 결과를 확인한다. | 미검증 |
+| GitHub Actions | 워크플로 포함 커밋을 푸시한 뒤 원격 단계별 결과를 확인한다. | 미검증 |
 | JCloud | 배포 이후 외부 브라우저에서 로그인·로그아웃, 화면 이동·새로고침과 Firebase 저장을 확인한다. | 미검증 |

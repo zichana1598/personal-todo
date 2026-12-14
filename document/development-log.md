@@ -26,8 +26,12 @@ Home에서 별도 Login 페이지로 이동하고 Google 팝업은 Login의 인�
 
 ## Dashboard 사용성 개선
 
-Dashboard 헤더를 간소화하고 Todo 입력을 공통 추가·편집 모달로 옮겼다. News 아래 Feed·Bookmarks를 배치했고 저장 결과는 공통 Toast로 표시한다. 조회·인증·입력 오류는 화면 내 안내를 유지한다. [화면 구조](architecture.md#dashboard-ui) · [UI 회귀 검증](verification.md#dashboard-ui-회귀-검증)
+커밋 `b275ab8`에서 Dashboard 헤더를 간소화하고 Todo 입력을 공통 추가·편집 모달로 옮겼다. News 아래 Feed·Bookmarks를 배치했고 저장 결과는 공통 Toast로 표시한다. 조회·인증·입력 오류는 화면 내 안내를 유지한다. [화면 구조](architecture.md#dashboard-ui) · [UI 회귀 검증](verification.md#dashboard-ui-회귀-검증)
 
 ## Light·Dark 테마
 
-세 화면에 공통 테마 전환을 추가했다. 첫 렌더링 전에 브라우저 설정을 적용하고, 사용자 선택은 인증과 별개로 로컬 저장소에 유지한다. 파비콘은 새 정적 경로로 이전했다. [테마 구조](architecture.md#테마) · [검증](verification.md#테마와-파비콘-검증)
+커밋 `86e9b04`에서 세 화면에 공통 테마 전환을 추가했다. 첫 렌더링 전에 브라우저 설정을 적용하고, 사용자 선택은 인증과 별개로 로컬 저장소에 유지한다. 파비콘은 새 정적 경로로 이전했다. [테마 구조](architecture.md#테마) · [검증](verification.md#테마와-파비콘-검증)
+
+## GitHub Actions CI
+
+[워크플로](../.github/workflows/ci.yml)에서 설치·린트·빌드·Vitest·Firestore Rules 검사를 자동화했다. 로컬 검증과 원격 실행 상태는 [CI 검증](verification.md#github-actions-ci)에 기록한다.

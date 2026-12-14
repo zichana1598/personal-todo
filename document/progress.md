@@ -10,16 +10,19 @@
 - 완료 · 뉴스 조회와 스크랩. 개발자가 `046f0b2`의 실제 환경에서 제공처·피드, 링크 이동, 저장·복원·삭제 및 계정 분리를 확인했다. [뉴스와 스크랩 검증](verification.md#뉴스와-스크랩-검증)
 - 완료 · 뉴스 요청 State와 스크랩 Observer를 포함해 GoF 8종을 구현하고 동작 테스트를 통과했다. [패턴 현황](patterns/README.md)
 - 완료 · 간결한 Dashboard, Todo 추가·편집 모달, News 내부 Feed·Bookmarks, 공통 Toast. Firefox 테스트 대역으로 화면과 키보드 흐름을 확인했다. [UI 회귀 검증](verification.md#dashboard-ui-회귀-검증)
-- 미구현 · Actions와 JCloud 배포.
+- 완료 · 전역 Light·Dark 테마와 새 파비콘 경로를 적용했다. [검증](verification.md#테마와-파비콘-검증)
+- 구성 완료 · GitHub Actions CI. 운영 설정 없는 로컬 체크아웃에서 명령을 확인했으며 원격 실행은 미검증이다. [CI 검증](verification.md#github-actions-ci)
+- 미구현 · JCloud 배포.
 
 ## 예정
 
 1. 실제 Firebase에서 Todo 모달 저장·수정과 News 내부 스크랩 갱신을 확인한다.
-2. Actions·JCloud와 보고서 PDF·시연 영상을 준비한다.
+2. GitHub Actions 원격 실행을 확인한다.
+3. JCloud 배포 및 브라우저 검증과 보고서 PDF·시연 영상을 준비한다.
 
 ## 보류 및 미결
 
-GeekNews 공개 배포 전 재표시·스크랩 저장 조건을 확인하고 JCloud에서 동일 출처 프록시와 SPA fallback을 검증한다. [GeekNews 피드 검토](architecture.md#geeknews-피드-검토)
+GeekNews 공개 배포 전 재표시·스크랩 저장 조건을 확인하고 JCloud에서 동일 출처 프록시와 SPA fallback을 검증한다. 운영 의존성에 대한 npm 감사 경고는 [CI 검증](verification.md#github-actions-ci)에 기록했다. [GeekNews 피드 검토](architecture.md#geeknews-피드-검토)
 
 ## 과제 체크리스트
 

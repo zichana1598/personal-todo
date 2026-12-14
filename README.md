@@ -8,7 +8,8 @@
 - 버전 관리 · Git, GitHub
 - 인증 · Firebase Authentication
 - 저장 및 접근 제어 · Cloud Firestore, Firebase Security Rules
-- 배포 계획 · GitHub Actions, JCloud
+- 자동화 검사 · GitHub Actions
+- 배포 계획 · JCloud
 
 ## 설치 및 실행
 
@@ -38,8 +39,10 @@ JCloud에서는 `npm run build` 결과물 `dist/`를 제공하고 같은 호스�
 | --- | --- |
 | `npm run lint` | ESLint 검사 |
 | `npm run build` | TypeScript 검사 및 프로덕션 빌드 |
-| `npm test` | Todo와 뉴스 단위 테스트 |
+| `npm test` | 서비스·패턴·UI 로직의 Vitest 테스트 |
 | `npm run test:rules` | 로컬 Firestore Emulator 테스트 (Java 21 이상) |
 | `npm run preview` | 빌드 결과의 로컬 미리보기 |
 
-[개발 문서](document/README.md)에서 서비스 범위, 설계 및 검증 기준을 확인할 수 있다.
+로컬에서 CI와 같은 순서로 확인하려면 `npm ci` 후 lint, build, test, test:rules를 차례로 실행한다. 빌드와 자동화 검사에는 Firebase 웹 설정값이 필요하지 않다. 로그인과 실제 저장 기능을 사용하려면 위의 Firebase 설정이 필요하다.
+
+[CI 구성과 검증 방법](document/verification.md#github-actions-ci) · [개발 문서](document/README.md)
