@@ -1,0 +1,73 @@
+.todo-panel,
+.todo-list li {
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.todo-panel h2,
+.todo-panel h3 {
+  margin-block: 0 0.75rem;
+}
+
+.todo-form {
+  margin-block-end: 1.5rem;
+}
+
+.todo-form fieldset {
+  display: grid;
+  gap: 0.75rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.todo-panel label {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.todo-panel input,
+.todo-panel select,
+.todo-panel textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+}
+
+.todo-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+}
+
+.todo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.todo-list {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.todo-description {
+  white-space: pre-wrap;
+}
+
+.todo-panel [role="alert"] {
+  color: #8d2424;
+}

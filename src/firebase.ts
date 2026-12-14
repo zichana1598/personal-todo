@@ -10,6 +10,10 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID
 };
 
+export function getFirebaseApp() {
+  return initializeApp(firebaseConfig);
+}
+
 export function getFirebaseAuth() {
-  return getAuth(initializeApp(firebaseConfig));
+  return getAuth(getFirebaseApp());
 }

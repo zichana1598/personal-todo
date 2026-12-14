@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import type { AuthFeedback } from "../features/auth/useAuthSession";
 import type { User } from "firebase/auth";
 
+const TodoPanel = lazy(() => import("../features/todo/TodoPanel"));
+
 type DashboardProps = {
-  user: Pick<User, "displayName" | "email">;
+  user: Pick<User, "displayName" | "email" | "uid">;
   onLogout: () => Promise<AuthFeedback | null>;
   pending: boolean;
 };
@@ -32,6 +34,9 @@ export default function Dashboard({ user, onLogout, pending }: DashboardProps) {
         </section>
         {pending && <p role="status">Signing out…</p>}
         {error && <p role="alert">{error.message}</p>}
+        <Suspense fallback={<p role="status">Loading your to-dos…</p>}>
+          <TodoPanel key={user.uid} uid={user.uid} />
+        </Suspense>
       </main>
     </>
   );
