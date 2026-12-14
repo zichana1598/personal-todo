@@ -35,3 +35,7 @@ Home에서 별도 Login 페이지로 이동하고 Google 팝업은 Login의 인�
 ## GitHub Actions CI
 
 [워크플로](../.github/workflows/ci.yml)에서 설치·린트·빌드·Vitest·Firestore Rules 검사를 자동화했다. 로컬 검증과 원격 실행 상태는 [CI 검증](verification.md#github-actions-ci)에 기록한다.
+
+## JCloud HTTP 북마크 저장 오류 수정
+
+북마크 키 계산을 브라우저 Secure Context에 의존하는 Web Crypto에서 JavaScript SHA-256 구현인 [@noble/hashes](https://github.com/paulmillr/noble-hashes)로 교체했다. 기존 정규화 URL의 UTF-8 바이트를 대문자 16진수 SHA-256 키로 변환하는 방식과 Firestore 트랜잭션 및 Rules는 유지했다. [로컬 검증과 재배포 후 확인 항목](verification.md#jcloud-http-북마크-저장)

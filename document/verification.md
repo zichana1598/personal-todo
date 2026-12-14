@@ -116,6 +116,15 @@
 
 CI에는 저장소 Secrets 또는 Variables 설정이 필요하지 않다. Firebase 웹 설정은 클라이언트가 프로젝트에 연결하는 데 쓰는 값이며, 서비스 계정 키나 비밀번호는 별개다. 자동화에는 두 종류 모두 전달하지 않는다. 원격 검증의 설치 단계는 npm 레지스트리와 Emulator 바이너리 배포처에 접속할 수 있어야 한다.
 
+## JCloud HTTP 북마크 저장
+
+| 검증 | 결과 |
+| --- | --- |
+| 수정 전 JCloud HTTP | 프런트엔드 접속과 Firebase Google 로그인에 성공했다. 북마크 저장은 `Could not save the article. Try again.` 알림과 함께 실패했다. 브라우저 콘솔에서 `window.isSecureContext`는 `false`, `window.crypto.subtle`은 `undefined`였다. |
+| 원인 | [문서 ID 생성](../src/features/bookmarks/store.ts)에서 `crypto.subtle.digest`에 접근하다가 Firestore 트랜잭션 전에 예외가 발생했다. NewsWorkspace에서 예외를 잡아 저장 실패 Toast를 표시했다. [MDN Crypto.subtle](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/subtle) |
+| 수정 후 로컬 | `npm run lint`, `npm run build`, `npm test` 26개, `npm run test:rules` 23개 통과. [신규 회귀 테스트](../tests/bookmarkKey.test.ts) 2개는 `crypto.subtle`이 없는 환경에서 추적 매개변수가 있는 URL과 비ASCII 경로의 문서 ID가 기존 Web Crypto 구현과 일치함을 확인했다. Emulator에서는 기존 Rules의 키 검증과 동시 저장 중복 방지를 확인했다. |
+| 수정 후 JCloud HTTP | 재배포 후 검증 대기. 로그인 후 새 기사 저장, 기존 북마크 표시, 새로고침 후 복원, 동일 기사 재저장 시 중복 방지를 확인한다. |
+
 ## 서비스 검증 계획
 
 | 대상 | 준비 및 예상 결과 | 상태 |
@@ -125,4 +134,4 @@ CI에는 저장소 Secrets 또는 Variables 설정이 필요하지 않다. Fireb
 | 인증과 접근 권한 | Firebase 설정 후 비로그인·본인·다른 계정으로 보호 데이터 읽기·쓰기를 시도한다. 본인만 성공하고 거절된 요청이 기존 데이터를 변경하지 않아야 한다. | 미검증 |
 | GoF 디자인 패턴 | 패턴별 참여 요소와 협력 관계가 실제 서비스에서 동작하는지 확인하고 관련 테스트 결과를 [패턴 문서](patterns/README.md)에 연결한다. | 미검증 |
 | GitHub Actions | 워크플로 포함 커밋을 푸시한 뒤 원격 단계별 결과를 확인한다. | 미검증 |
-| JCloud | 배포 이후 외부 브라우저에서 로그인·로그아웃, 화면 이동·새로고침과 Firebase 저장을 확인한다. | 미검증 |
+| JCloud | HTTP 접속과 로그인 확인 후 수정본에서 화면 이동·새로고침과 Firebase 저장을 확인한다. | [부분 검증](#jcloud-http-북마크-저장) |
