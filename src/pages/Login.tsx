@@ -1,3 +1,4 @@
+import ThemeToggle from "../components/ThemeToggle";
 import { useState } from "react";
 import { Link } from "react-router";
 import type { AuthFeedback } from "../features/auth/useAuthSession";
@@ -19,7 +20,10 @@ export default function Login({ onLogin, pending }: LoginProps) {
     <>
       <header className="home-header">
         <h1>Personal Todo</h1>
-        <Link to="/" className="login-back">Back to Home</Link>
+        <div className="header-actions">
+          <Link to="/" className="login-back">Back to Home</Link>
+          <ThemeToggle />
+        </div>
       </header>
       <main className="home-main login-main">
         <section className="login-card" aria-labelledby="login-title">

@@ -1,3 +1,4 @@
+import ThemeToggle from "../components/ThemeToggle";
 import { lazy, Suspense, useState } from "react";
 import type { AuthFeedback } from "../features/auth/useAuthSession";
 import type { User } from "firebase/auth";
@@ -31,9 +32,10 @@ export default function Dashboard({ user, onLogout, pending }: DashboardProps) {
           <strong title={user.displayName ?? undefined}>{user.displayName || "Signed-in user"}</strong>
           {user.email && <span title={user.email}>{user.email}</span>}
         </div>
-        <button type="button" className="app-button" onClick={handleLogout} disabled={pending}>
-          Log out
-        </button>
+        <div className="header-actions">
+          <button type="button" className="app-button" onClick={handleLogout} disabled={pending}>Log out</button>
+          <ThemeToggle />
+        </div>
       </header>
       <main className="home-main dashboard-main">
         <h2 className="visually-hidden">Dashboard</h2>

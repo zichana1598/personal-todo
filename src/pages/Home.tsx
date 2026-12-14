@@ -1,3 +1,4 @@
+import ThemeToggle from "../components/ThemeToggle";
 import { Link } from "react-router";
 
 function Home() {
@@ -5,9 +6,10 @@ function Home() {
     <>
       <header className="home-header">
         <h1>Personal Todo</h1>
-        <Link to="/login" className="home-login">
-          Log in
-        </Link>
+        <div className="header-actions">
+          <Link to="/login" className="home-login">Log in</Link>
+          <ThemeToggle />
+        </div>
       </header>
       <main className="home-main">
         <section className="home-intro">

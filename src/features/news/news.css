@@ -53,7 +53,7 @@
 
 .news-item-copy .news-meta {
   margin-block-start: 0.15rem;
-  color: #496554;
+  color: var(--color-muted);
 }
 
 .news-list button {
