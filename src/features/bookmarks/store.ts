@@ -1,3 +1,5 @@
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex } from "@noble/hashes/utils.js";
 import {
   collection, doc, onSnapshot, orderBy, query, runTransaction, serverTimestamp, Timestamp, type Firestore,
 } from "firebase/firestore";
@@ -5,9 +7,8 @@ import { articleUrl, type Article } from "../news/model";
 
 export type Bookmark = Article & { id: string };
 
-export async function bookmarkKey(url: string) {
-  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(url));
-  return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+export function bookmarkKey(url: string) {
+  return bytesToHex(sha256(new TextEncoder().encode(url))).toUpperCase();
 }
 
 export function bookmarkStore(db: Firestore, uid: string) {
@@ -29,7 +30,7 @@ export function bookmarkStore(db: Firestore, uid: string) {
     async save(article: Article) {
       const url = articleUrl(article.url);
       if (!url) throw new Error("Invalid article link.");
-      const ref = doc(bookmarks, await bookmarkKey(url));
+      const ref = doc(bookmarks, bookmarkKey(url));
       return runTransaction(db, async (transaction) => {
         if ((await transaction.get(ref)).exists()) return false;
         transaction.set(ref, {
