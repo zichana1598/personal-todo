@@ -1,6 +1,7 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { newsProviders, providerName } from "./catalog";
-import type { Article, FeedResult, NewsProvider } from "./model";
+import type { Article, NewsProvider } from "./model";
+import { FeedSession, type FeedListing } from "./feedSession";
 import "./news.css";
 
 export function ArticleDetails({ article }: { article: Article }) {
@@ -16,8 +17,6 @@ export function ArticleDetails({ article }: { article: Article }) {
     </>
   );
 }
-
-type Listing = { status: "loading" | "failed" } | { status: "ready"; feed: FeedResult };
 
 export default function NewsPanel({ bookmarkAction }: { bookmarkAction: (article: Article) => ReactNode }) {
   const [provider, setProvider] = useState(newsProviders[0]);
@@ -56,22 +55,20 @@ function ProviderFeed({ provider, bookmarkAction }: {
 function FeedArticles({ provider, feedId, bookmarkAction }: {
   provider: NewsProvider; feedId: string; bookmarkAction: (article: Article) => ReactNode;
 }) {
-  const [listing, setListing] = useState<Listing>({ status: "loading" });
-  const [attempt, setAttempt] = useState(0);
+  const [listing, setListing] = useState<FeedListing>({ status: "loading" });
+  const activeSession = useRef<FeedSession | null>(null);
 
   useEffect(() => {
-    let active = true;
-    void provider.load(feedId).then(
-      (feed) => { if (active) setListing({ status: "ready", feed }); },
-      () => { if (active) setListing({ status: "failed" }); },
-    );
-    return () => { active = false; };
-  }, [provider, feedId, attempt]);
+    const session = new FeedSession(() => provider.load(feedId), setListing);
+    activeSession.current = session;
+    void session.start();
+    return () => {
+      activeSession.current = null;
+      session.stop();
+    };
+  }, [provider, feedId]);
 
-  const retry = () => {
-    setListing({ status: "loading" });
-    setAttempt((previous) => previous + 1);
-  };
+  const retry = () => { void activeSession.current?.retry(); };
 
   if (listing.status === "loading") return <p role="status">Loading articles…</p>;
   if (listing.status === "failed") return (
@@ -80,7 +77,6 @@ function FeedArticles({ provider, feedId, bookmarkAction }: {
       <button type="button" className="home-login" onClick={retry}>Retry</button>
     </div>
   );
-  if (listing.status !== "ready") return null;
 
   return (
     <>
