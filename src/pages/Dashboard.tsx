@@ -2,6 +2,9 @@ import { lazy, Suspense, useState } from "react";
 import type { AuthFeedback } from "../features/auth/useAuthSession";
 import type { User } from "firebase/auth";
 
+const NewsWorkspace = lazy(() => import("../features/bookmarks/NewsWorkspace"));
+const sections = ["Todo", "News", "Bookmarks"] as const;
+
 const TodoPanel = lazy(() => import("../features/todo/TodoPanel"));
 
 type DashboardProps = {
@@ -11,6 +14,7 @@ type DashboardProps = {
 };
 
 export default function Dashboard({ user, onLogout, pending }: DashboardProps) {
+  const [section, setSection] = useState<(typeof sections)[number]>("Todo");
   const [error, setError] = useState<AuthFeedback | null>(null);
 
   async function handleLogout() {
@@ -34,8 +38,14 @@ export default function Dashboard({ user, onLogout, pending }: DashboardProps) {
         </section>
         {pending && <p role="status">Signing out…</p>}
         {error && <p role="alert">{error.message}</p>}
-        <Suspense fallback={<p role="status">Loading your to-dos…</p>}>
-          <TodoPanel key={user.uid} uid={user.uid} />
+        <div className="dashboard-tabs" role="group" aria-label="Dashboard sections">
+          {sections.map((item) => <button key={item} className="home-login" type="button"
+            aria-pressed={section === item} onClick={() => setSection(item)}>{item}</button>)}
+        </div>
+        <Suspense fallback={<p role="status">Loading {section}…</p>}>
+          {section === "Todo" ? <TodoPanel key={user.uid} uid={user.uid} /> : (
+            <NewsWorkspace key={user.uid} uid={user.uid} view={section === "News" ? "news" : "bookmarks"} />
+          )}
         </Suspense>
       </main>
     </>

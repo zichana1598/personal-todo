@@ -1,0 +1,13 @@
+.news-panel > label {
+  max-width: 18rem;
+  margin-block-end: 0.75rem;
+}
+
+.news-panel a {
+  color: var(--color-accent);
+  text-underline-offset: 0.18em;
+}
+
+.news-meta {
+  font-size: 0.875rem;
+}

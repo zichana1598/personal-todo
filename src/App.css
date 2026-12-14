@@ -141,3 +141,14 @@ a.home-login {
 .login-feedback [role="alert"] {
   color: #8d2424;
 }
+
+.dashboard-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dashboard-tabs [aria-pressed="true"] {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+}

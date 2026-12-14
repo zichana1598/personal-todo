@@ -8,4 +8,6 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react()],
+  server: { proxy: { '/api/news/geeknews': 'http://127.0.0.1:8787' } },
+  preview: { proxy: { '/api/news/geeknews': 'http://127.0.0.1:8787' } },
 })

@@ -38,5 +38,23 @@ service cloud.firestore {
           || (!resource.data.completed && !request.resource.data.completed)
         );
     }
+
+    function validBookmark(data, articleKey) {
+      return data.keys().hasAll(['providerId', 'externalId', 'title', 'url', 'savedAt'])
+        && data.keys().hasOnly(['providerId', 'externalId', 'title', 'url', 'publishedAt', 'savedAt'])
+        && data.providerId is string && data.providerId.matches('[a-z][a-z0-9-]{0,39}')
+        && data.externalId is string && data.externalId.size() <= 256 && data.externalId.matches('[\\s\\S]*[^\\s][\\s\\S]*')
+        && data.title is string && data.title.size() <= 300 && data.title.matches('[\\s\\S]*[^\\s][\\s\\S]*')
+        && data.url is string && data.url.size() <= 2048
+        && data.url.matches('https://[A-Za-z0-9.-]+(:[0-9]{1,5})?([/?][^#\\s]*)?')
+        && articleKey == hashing.sha256(data.url).toHexString()
+        && (!('publishedAt' in data) || data.publishedAt is timestamp)
+        && data.savedAt == request.time;
+    }
+
+    match /users/{uid}/bookmarks/{articleKey} {
+      allow read, delete: if owns(uid);
+      allow create: if owns(uid) && validBookmark(request.resource.data, articleKey);
+    }
   }
 }
