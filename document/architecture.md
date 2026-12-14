@@ -41,6 +41,10 @@ JCloud는 정적 Vite 번들을 제공한다. 배포 시 `/login`과 `/dashboard
 
 Dashboard 범위의 [ToastProvider](../src/components/ToastProvider.tsx)는 저장 성공·실패 알림을 포털로 표시한다. 모달이 열리면 Toast도 모달의 최상위 레이어 안에 표시한다. 고정 배치로 화면 흐름과 분리하고 최대 2개만 보이며 자동·수동 종료를 지원한다.
 
+## 테마
+
+Home·Login·Dashboard의 헤더에서 Light와 Dark를 전환한다. [HTML 진입점](../index.html)은 첫 렌더링 전에 유효한 `localStorage` 선택을 적용하며, 선택이 없으면 `prefers-color-scheme`을 사용한다. [테마 모듈](../src/components/theme.ts)은 시스템 변경 및 저장소 변경을 헤더에 반영한다. 선택은 브라우저의 동일 출처에 저장되며 인증 상태 및 Firebase 데이터와 독립적이다. 공통 [CSS 변수](../src/index.css)가 화면과 모달·Toast에 동일한 팔레트를 적용한다.
+
 ## Firestore 모델과 권한
 
 Cloud Firestore와 UID 하위 컬렉션을 채택한다. 문서 ID가 Todo의 고유 식별자다. Todo 및 스크랩 데이터 연동과 Rules를 구현했다.
