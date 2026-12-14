@@ -6,7 +6,7 @@
 
 ## Google 인증 흐름 완성
 
-기존 Firebase 초기화와 Google 팝업 호출을 바탕으로 [인증 훅](../src/features/auth/useAuthSession.ts)에 세션 구독과 요청 상태를 분리했다. App에서 Home과 Dashboard를 전환하고 요청 실패·중복 제출을 처리한다. [인증 검증](verification.md#인증-흐름-검증)
+기존 Firebase 초기화와 Google 팝업 호출을 바탕으로 [인증 훅](../src/features/auth/useAuthSession.ts)에 세션 구독과 요청 상태를 분리했다. App에서 Home과 Dashboard를 전환하고 요청 실패·중복 제출을 처리한다. [인증 검증](verification.md#로그인-페이지와-인증-라우팅-검증)
 
 ## 로그인 페이지와 인증 라우팅
 
@@ -39,3 +39,11 @@ Home에서 별도 Login 페이지로 이동하고 Google 팝업은 Login의 인�
 ## JCloud HTTP 북마크 저장 오류 수정
 
 북마크 키 계산을 브라우저 Secure Context에 의존하는 Web Crypto에서 JavaScript SHA-256 구현인 [@noble/hashes](https://github.com/paulmillr/noble-hashes)로 교체했다. 기존 정규화 URL의 UTF-8 바이트를 대문자 16진수 SHA-256 키로 변환하는 방식과 Firestore 트랜잭션 및 Rules는 유지했다. [로컬 검증과 재배포 후 확인 항목](verification.md#jcloud-http-북마크-저장)
+
+## JCloud 서비스 배포 및 재검증
+
+Nginx의 정적 배포와 SPA fallback, GeekNews Node 중계의 부팅 자동 실행을 구성했다. 북마크 수정은 `dd43e0f`, 최초 오류 기록은 `0e8cc06`에 있다. 수정본 재배포 이후 실제 브라우저 검증과 서버 재부팅 점검을 완료했다는 개발자 보고를 반영했다. [배포 구성](architecture.md#jcloud-배포) · [검증 범위](verification.md#jcloud-배포-검증)
+
+## 운영 Firestore 접근 권한 검증
+
+2026년 12월 14일, 운영 Firestore에 웹 SDK로 직접 요청해 Todo와 북마크의 사용자별 접근 제한을 확인했다. 비인증·교차 UID 요청 거부 후에도 문서가 유지됐으며 테스트 데이터는 정리했다. [예상 결과와 실제 결과](verification.md#운영-firestore-접근-권한-검증)

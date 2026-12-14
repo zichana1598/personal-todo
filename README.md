@@ -1,6 +1,6 @@
 # Personal Todo
 
-전북대학교 초급프로젝트 Term Project의 개인 웹 애플리케이션이다. 할 일 관리, 카테고리별 뉴스 조회, 관심 기사 스크랩을 제공하는 서비스로 개발 중이다.
+전북대학교 초급프로젝트 Term Project의 개인 웹 애플리케이션이다. 할 일 관리, 카테고리별 뉴스 조회, 관심 기사 스크랩을 제공하는 서비스다.
 
 ## 기술 스택
 
@@ -9,7 +9,7 @@
 - 인증 · Firebase Authentication
 - 저장 및 접근 제어 · Cloud Firestore, Firebase Security Rules
 - 자동화 검사 · GitHub Actions
-- 배포 계획 · JCloud
+- 배포 · JCloud, Nginx, Node.js GeekNews 중계
 
 ## 설치 및 실행
 
@@ -33,7 +33,11 @@ npm run dev
 
 GeekNews를 조회하려면 별도 터미널에서 `npm run news:server`를 실행한다. 기본 주소는 `127.0.0.1:8787`이다. Vite 개발 서버와 preview는 `/api/news/geeknews`만 해당 주소로 프록시한다.
 
-JCloud에서는 `npm run build` 결과물 `dist/`를 제공하고 같은 호스트에서 Node 중계를 실행한다. HTTPS 웹 서버가 `/api/news/geeknews`를 Node로 전달하고, UI 경로에는 SPA fallback을 적용한다. [JCloud 설정 예시](document/architecture.md#geeknews-피드-검토)를 참고한다. 공개 배포 전 피드 이용 조건을 확인한다.
+## JCloud 접속
+
+[Personal Todo 열기](http://s.jedutools.io:21134/) → **Log in** → **Continue with Google** 순으로 접속한다. Dashboard의 Todo에서 할 일을 관리하고 News에서 제공처별 피드와 Bookmarks를 확인할 수 있다. 사용자별 데이터는 로그인한 Google 계정에 연결된다. 배포 구성과 재배포 절차는 [JCloud 배포](document/architecture.md#jcloud-배포)에 정리했다.
+
+## 빌드 및 테스트
 
 | 명령 | 용도 |
 | --- | --- |

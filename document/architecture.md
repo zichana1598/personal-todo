@@ -2,7 +2,7 @@
 
 ## 현재 구현
 
-[HTML 진입점](../index.html) → [React 진입점](../src/main.tsx) → [App](../src/App.tsx). [Firebase 초기화](../src/firebase.ts)를 사용하며 [인증 훅](../src/features/auth/useAuthSession.ts)이 Google 팝업·로그아웃과 인증 구독을 담당한다. App은 최초 구독 결과를 기다린 뒤 React Router로 Home, Login 또는 Dashboard를 표시한다. Dashboard는 이름·이메일과 로그아웃, UID별 Todo 관리 화면을 표시한다. [진행 상황](progress.md)
+[HTML 진입점](../index.html) → [React 진입점](../src/main.tsx) → [App](../src/App.tsx). [Firebase 초기화](../src/firebase.ts)를 사용하며 [인증 훅](../src/features/auth/useAuthSession.ts)이 Google 팝업·로그아웃과 인증 구독을 담당한다. App은 최초 구독 결과를 기다린 뒤 React Router로 Home, Login 또는 Dashboard를 표시한다. Dashboard는 이름·이메일과 로그아웃, UID별 Todo와 News·Bookmarks 화면을 표시한다. [진행 상황](progress.md)
 
 ## 화면 및 인증 흐름
 
@@ -29,7 +29,7 @@ firestore.rules, firebase.json    Firestore 권한 및 Emulator 설정
 .github/workflows/                npm 설치·빌드·린트·테스트 자동화
 ```
 
-JCloud는 정적 Vite 번들을 제공한다. 배포 시 `/login`과 `/dashboard` 직접 요청 또는 새로고침에도 `index.html`을 제공하도록 SPA fallback을 설정한다. 실제 정적 파일은 그대로 제공하고 `/api/news/geeknews`는 Node 중계로 프록시한다. 로컬 Vite dev·preview도 같은 경로를 127.0.0.1:8787로 전달한다. 페이지는 각 기능으로 사용자 입력과 인증 UID를 전달한다. 기능은 순수 TypeScript 규칙을 적용한 뒤 데이터 어댑터를 호출한다. Firebase 문서 형식과 외부 JSON은 각각 연동 경계에서 화면 모델로 변환한다.
+로컬 Vite dev·preview는 `/api/news/geeknews`를 127.0.0.1:8787로 전달한다. 페이지는 각 기능으로 사용자 입력과 인증 UID를 전달한다. 기능은 순수 TypeScript 규칙을 적용한 뒤 데이터 어댑터를 호출한다. Firebase 문서 형식과 외부 JSON은 각각 연동 경계에서 화면 모델로 변환한다.
 
 - [TodoPanel](../src/features/todo/TodoPanel.tsx)은 UID 경로 목록을 구독하며 UID가 바뀌면 이전 패널이 해제된다. UI 변경은 [TodoService](../src/features/todo/service.ts) → 검증 체인 → 명령 실행기 → [Firestore 저장소](../src/features/todo/firestoreTodoStore.ts)로 전달한다. 쓰기는 트랜잭션으로 서버에서 처리하고 저장에 실패하면 입력을 보존하며 오류를 표시한다. 조회한 목록은 생성일·마감일·우선순위 Strategy와 완료 여부 필터를 거친다.
 - 뉴스 UI는 제공처의 피드 목록을 읽어 선택지를 렌더링한다. Adapter가 RSS/Atom 또는 API 응답을 공통 기사 모델로 변환하고 캐시 Decorator가 선택 피드의 요청을 합친다. FeedSession의 State 객체가 시작·재시도 동작과 늦은 응답 폐기를 담당한다. 스크랩은 피드 요청과 독립적이며 UID별 BookmarkFeed Subject가 상태 안내와 현재 뉴스·스크랩 화면에 같은 구독 결과를 발행한다.
@@ -76,26 +76,35 @@ Anthropic·OpenAI의 공식 소식과 다른 언론사 RSS는 이후 확장 대�
 ### GeekNews 피드 검토
 
 - 공식 `https://news.hada.io/rss/news`는 테스트 요청에서 FeedBurner로 리디렉션됐고, 최종 응답은 HTTP 200, `text/xml`이었다. Atom 항목 20개를 읽었으며 제목, ID, 발행 시각, alternate 링크를 확인했다. 샘플의 alternate 링크와 ID는 **GeekNews 토픽**을 가리켰다. 외부 원문 URL을 보장하는 필드는 확인하지 못했다. GeekNews 항목은 토픽으로 표시하고 해당 페이지로 이동한다. 개별 게시물을 크롤링하지 않는다. [공식 피드 안내](https://news.hada.io/blog/geeknews_feed)
-- 테스트 Origin에 대한 최종 응답에 `Access-Control-Allow-Origin`이 없었다. 공개 피드 안내와 약관에서 제3자 서비스의 재표시·스크랩 저장을 명시적으로 허용하는 조건이나 수치화된 호출 한도는 확인하지 못했다. 식별 정보·제목·링크만 다루며 과도한 자동 호출을 제한한다. 공개 배포 전 이용 조건과 실제 JCloud Origin을 확인한다. [GeekNews 이용약관](https://news.hada.io/terms)
-- [Node 중계](../server/news.mjs)는 고정 `GET /api/news/geeknews`로만 서빙한다. 공식 HTTPS 피드와 확인된 FeedBurner 주소만 허용하고, 수집은 7초·512KiB로 제한한다. DTD를 거부하며 제목·링크 등 메타데이터만 JSON으로 응답한다. 서버 캐시는 2분이며 동시 요청을 합친다. 인증 토큰은 upstream에 전달하지 않는다. 로컬에선 Node 중계와 Vite를 각각 실행한다. JCloud에서는 Node 서비스를 루프백에 띄우고 HTTPS 웹 서버가 동일 경로를 Node로 전달해야 한다. JCloud 네트워크와 배포 환경은 미검증이다.
+- 테스트 Origin에 대한 최종 응답에 `Access-Control-Allow-Origin`이 없었다. 공개 피드 안내와 약관에서 제3자 서비스의 재표시·스크랩 저장을 명시적으로 허용하는 조건이나 수치화된 호출 한도는 확인하지 못했다. 식별 정보·제목·링크만 다루며 과도한 자동 호출을 제한한다. [GeekNews 이용약관](https://news.hada.io/terms)
+- [Node 중계](../server/news.mjs)는 고정 `GET /api/news/geeknews`로만 서빙한다. 공식 HTTPS 피드와 확인된 FeedBurner 주소만 허용하고, 수집은 7초·512KiB로 제한한다. DTD를 거부하며 제목·링크 등 메타데이터만 JSON으로 응답한다. 서버 캐시는 2분이며 동시 요청을 합친다. 인증 토큰은 upstream에 전달하지 않는다. 로컬에선 Node 중계와 Vite를 각각 실행한다.
 
 
-JCloud에서 Nginx를 사용하는 경우 아래 경로 설정을 기존 HTTPS 서버 블록 안에 적용할 수 있다. Node 프로세스는 `npm run news:server`를 서비스 관리자로 실행하고, 웹 서버와 같은 호스트의 루프백에 바인딩한다.
+## JCloud 배포
 
-```nginx
-location = /api/news/geeknews {
-    proxy_pass http://127.0.0.1:8787;
-}
+[공개 주소](http://s.jedutools.io:21134/)의 외부 포트 21134를 인스턴스의 HTTP 80번으로 연결한다. Ubuntu 24.04.5 LTS에서 Nginx 1.24.0이 `/var/www/personal-todo`의 React/Vite 프로덕션 빌드를 제공한다. `try_files`가 정적 파일을 우선 제공하고 UI 경로는 `index.html`로 처리한다. 소스 체크아웃은 `/home/ubuntu/personal-todo`에 있다. Node.js v24.24.0으로 실행하는 `personal-todo-news.service`는 `127.0.0.1:8787`에서만 수신한다. Nginx는 `/api/news/geeknews`를 이 서비스로 전달한다. 두 서비스는 부팅 시 자동 실행되도록 설정했다.
 
-location /api/ {
-    return 404;
-}
+Firebase Authentication의 승인된 도메인에는 포트를 제외한 `s.jedutools.io`를 등록했다. 브라우저는 Firebase Authentication·Firestore 및 Hacker News 공식 API에 직접 요청한다. GeekNews는 Nginx와 Node 중계를 거친다.
 
-location /assets/ {
-    try_files $uri =404;
-}
-
-location / {
-    try_files $uri $uri/ /index.html;
-}
+```mermaid
+flowchart LR
+  B["외부 브라우저"] -->|"HTTP 21134 → 내부 80"| N["JCloud Nginx"]
+  N -->|"정적 파일 및 SPA fallback"| D["Vite 빌드"]
+  N -->|"/api/news/geeknews"| R["Node 중계 · 127.0.0.1:8787"]
+  R --> G["GeekNews 공식 피드"]
+  B --> A["Firebase Authentication"]
+  B --> F["Cloud Firestore · UID별 Rules"]
+  B --> H["Hacker News API"]
 ```
+
+### 재배포
+
+- **프런트엔드 변경** · 프로젝트 경로에서 배포할 소스를 준비한다. 잠금 파일 변경 또는 새 환경에서는 `npm ci`로 설치한다. 운영 Firebase 웹 설정으로 `npm run build`를 실행하고 `dist/`의 내용을 정적 제공 경로에 배치한다. 정적 파일만 교체할 때는 Nginx와 중계 서비스 재시작이 필요 없다. 외부 주소에서 새 빌드, 보호 경로 새로고침과 로그인·저장을 확인한다.
+- **GeekNews 중계 변경** · 프로젝트 경로의 `server/`와 필요한 런타임 의존성을 갱신하고 `sudo systemctl restart personal-todo-news.service`를 실행한다. 서비스 상태와 로컬 `http://127.0.0.1:8787/api/news/geeknews`, 외부 주소의 동일 경로를 확인한다. 중계만 바뀌면 프런트엔드 재빌드는 필요 없다.
+- **Nginx 설정 변경** · `sudo nginx -t`가 통과한 뒤 `sudo systemctl reload nginx`를 실행하고 정적 파일, SPA 경로, 중계 경로를 확인한다. Firestore Rules 적용은 프런트엔드와 중계 배포에서 분리한다.
+
+### 운영 한계
+
+공개 주소는 HTTP만 사용하므로 페이지 전송에 TLS 암호화와 무결성 보호가 없으며 브라우저의 Secure Context 전용 기능도 제한된다. [MDN Secure Contexts](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Secure_Contexts)
+
+뉴스 조회는 외부 제공처와 GeekNews 중계의 가용성에 의존한다. GeekNews 제목·링크의 제3자 재표시 및 스크랩 저장 허용 조건은 미확인이다. 기존 의존성 감사 경고와 로컬 도구의 Java 지원 경고는 [검증 문서](verification.md#github-actions-ci)에 기록한다.

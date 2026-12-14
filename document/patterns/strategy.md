@@ -14,4 +14,15 @@ flowchart LR
 
 [`sorting.ts`](../../src/features/todo/sorting.ts)의 `SortStrategy`는 두 Todo를 비교한다. `visibleTodos`는 필터 결과에 `.sort(strategies[order])`로 교체 가능한 정책을 선택한다. [Dashboard의 TodoPanel](../../src/features/todo/TodoPanel.tsx)이 사용자의 선택을 전달한다. 마감일 누락은 마지막이며 동률에는 생성일과 ID를 적용한다.
 
+## 핵심 코드
+
+```ts
+export function visibleTodos(todos: Todo[], order: SortOrder, filter: TodoFilter) {
+  return todos.filter((todo) => filter === "all" || todo.completed === (filter === "completed"))
+    .sort(strategies[order]);
+}
+```
+
+## 검증과 한계
+
 [단위 테스트](../../tests/todo.test.ts)에서 3종 정책의 순서, 마감일 누락, 동률, 입력 배열 보존과 필터 조합을 검증했다. 정책별 비교 함수와 선택 매핑을 관리하는 대신 상태별 필터와 정렬의 변경 범위가 분리된다. 정렬과 필터는 현재 구독한 전체 사용자 목록에 적용되므로 대량 목록의 서버 페이지네이션은 포함하지 않는다.
