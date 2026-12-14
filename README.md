@@ -7,7 +7,8 @@
 - 프런트엔드 · React, TypeScript, Vite, React Router
 - 버전 관리 · Git, GitHub
 - 인증 · Firebase Authentication
-- 데이터 및 배포 계획 · Firebase 데이터베이스 및 Security Rules, GitHub Actions, JCloud
+- 저장 및 접근 제어 · Cloud Firestore, Firebase Security Rules
+- 배포 계획 · GitHub Actions, JCloud
 
 ## 설치 및 실행
 
@@ -27,12 +28,18 @@ npm ci
 npm run dev
 ```
 
-브라우저에서 개발 서버가 출력한 주소를 연다. Google 팝업 로그인에는 Firebase Authentication의 Google 제공자와 접속 도메인 설정이 필요하다.
+브라우저에서 개발 서버가 출력한 주소를 연다. Google 팝업 로그인에는 Firebase Authentication의 Google 제공자와 접속 도메인 설정이 필요하다. Todo와 스크랩 사용에는 같은 프로젝트의 Cloud Firestore 기본 데이터베이스와 [Security Rules](firestore.rules) 적용이 필요하다.
+
+GeekNews를 조회하려면 별도 터미널에서 `npm run news:server`를 실행한다. 기본 주소는 `127.0.0.1:8787`이다. Vite 개발 서버와 preview는 `/api/news/geeknews`만 해당 주소로 프록시한다.
+
+JCloud에서는 `npm run build` 결과물 `dist/`를 제공하고 같은 호스트에서 Node 중계를 실행한다. HTTPS 웹 서버가 `/api/news/geeknews`를 Node로 전달하고, UI 경로에는 SPA fallback을 적용한다. [JCloud 설정 예시](document/architecture.md#geeknews-피드-검토)를 참고한다. 공개 배포 전 피드 이용 조건을 확인한다.
 
 | 명령 | 용도 |
 | --- | --- |
 | `npm run lint` | ESLint 검사 |
 | `npm run build` | TypeScript 검사 및 프로덕션 빌드 |
+| `npm test` | Todo와 뉴스 단위 테스트 |
+| `npm run test:rules` | 로컬 Firestore Emulator 테스트 (Java 21 이상) |
 | `npm run preview` | 빌드 결과의 로컬 미리보기 |
 
 [개발 문서](document/README.md)에서 서비스 범위, 설계 및 검증 기준을 확인할 수 있다.

@@ -11,3 +11,19 @@
 ## 로그인 페이지와 인증 라우팅
 
 Home에서 별도 Login 페이지로 이동하고 Google 팝업은 Login의 인증 버튼에서 시작한다. 진행 상태와 취소·실패 안내는 버튼 근처에 표시한다. 인증 상태에 맞춰 Home·Login·Dashboard 접근을 제한한다. [검증](verification.md#로그인-페이지와-인증-라우팅-검증)
+
+## Todo와 사용자별 저장
+
+커밋 `1eb0641`에서 Dashboard의 Todo 관리 화면을 Firestore UID 하위 컬렉션과 연결했다. 순수 규칙·쓰기 명령과 데이터 접근을 분리하고, Rules에서 다른 사용자 접근과 완료 상태 우회를 차단한다. [패턴 및 구현 근거](patterns/README.md) · [검증](verification.md#todo-검증)
+
+## 뉴스 조회와 스크랩
+
+커밋 `046f0b2`에서 뉴스 제공처별 Adapter와 캐시 Decorator를 연결하고 Dashboard에 News·Bookmarks 화면을 추가했다. GeekNews는 동일 출처에서 메타데이터를 중계한다. 사용자별 스크랩은 정규화 URL을 키로 중복 등록을 방지한다. [구조](architecture.md#뉴스-제공처와-확장-구조) · [검증](verification.md#뉴스와-스크랩-검증)
+
+## 뉴스 요청과 스크랩 구독 구조 개선
+
+커밋 `046f0b2`의 피드 요청·재시도와 스크랩 뷰 상태를 검토했다. State는 `2184275`, Observer는 `1e82d15`에 반영됐다. [State](patterns/state.md)로 요청 행동을 현재 상태에 위임하고, [Observer](patterns/observer.md)로 UID별 구독 한 개를 각 스크랩 뷰에 전달한다. 저장 경로와 Rules는 유지했다. [회귀 검증](verification.md#state와-observer-회귀-검증)
+
+## Dashboard 사용성 개선
+
+Dashboard 헤더를 간소화하고 Todo 입력을 공통 추가·편집 모달로 옮겼다. News 아래 Feed·Bookmarks를 배치했고 저장 결과는 공통 Toast로 표시한다. 조회·인증·입력 오류는 화면 내 안내를 유지한다. [화면 구조](architecture.md#dashboard-ui) · [UI 회귀 검증](verification.md#dashboard-ui-회귀-검증)
