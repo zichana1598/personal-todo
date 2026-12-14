@@ -1,9 +1,10 @@
 import { lazy, Suspense, useState } from "react";
 import type { AuthFeedback } from "../features/auth/useAuthSession";
 import type { User } from "firebase/auth";
+import ToastProvider from "../components/ToastProvider";
 
 const NewsWorkspace = lazy(() => import("../features/bookmarks/NewsWorkspace"));
-const sections = ["Todo", "News", "Bookmarks"] as const;
+const sections = ["Todo", "News"] as const;
 
 const TodoPanel = lazy(() => import("../features/todo/TodoPanel"));
 
@@ -23,19 +24,19 @@ export default function Dashboard({ user, onLogout, pending }: DashboardProps) {
   }
 
   return (
-    <>
-      <header className="home-header">
+    <ToastProvider key={user.uid}>
+      <header className="home-header dashboard-header">
         <h1>Personal Todo</h1>
-        <button type="button" className="home-login" onClick={handleLogout} disabled={pending}>
+        <div className="dashboard-account">
+          <strong title={user.displayName ?? undefined}>{user.displayName || "Signed-in user"}</strong>
+          {user.email && <span title={user.email}>{user.email}</span>}
+        </div>
+        <button type="button" className="app-button" onClick={handleLogout} disabled={pending}>
           Log out
         </button>
       </header>
-      <main className="home-main">
-        <section className="home-intro">
-          <h2>Dashboard</h2>
-          <p>{user.displayName || "Signed-in user"}</p>
-          {user.email && <p className="dashboard-email">{user.email}</p>}
-        </section>
+      <main className="home-main dashboard-main">
+        <h2 className="visually-hidden">Dashboard</h2>
         {pending && <p role="status">Signing out…</p>}
         {error && <p role="alert">{error.message}</p>}
         <div className="dashboard-tabs" role="group" aria-label="Dashboard sections">
@@ -44,10 +45,10 @@ export default function Dashboard({ user, onLogout, pending }: DashboardProps) {
         </div>
         <Suspense fallback={<p role="status">Loading {section}…</p>}>
           {section === "Todo" ? <TodoPanel key={user.uid} uid={user.uid} /> : (
-            <NewsWorkspace key={user.uid} uid={user.uid} view={section === "News" ? "news" : "bookmarks"} />
+            <NewsWorkspace key={user.uid} uid={user.uid} />
           )}
         </Suspense>
       </main>
-    </>
+    </ToastProvider>
   );
 }

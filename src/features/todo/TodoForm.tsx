@@ -5,7 +5,7 @@ type TodoFormProps = {
   todo?: Todo;
   pending: boolean;
   error: string | null;
-  onSave: (input: TodoInput) => Promise<boolean>;
+  onSave: (input: TodoInput) => Promise<void>;
   onCancel: () => void;
 };
 
@@ -16,17 +16,16 @@ export default function TodoForm({ todo, pending, error, onSave, onCancel }: Tod
     event.preventDefault();
     const form = event.currentTarget;
     const fields = new FormData(form);
-    if (await onSave({
+    await onSave({
       title: String(fields.get("title") ?? ""),
       description: String(fields.get("description") ?? ""),
       priority: String(fields.get("priority") ?? ""),
       dueDate: String(fields.get("dueDate") ?? ""),
-    })) form.reset();
+    });
   }
 
   return (
     <form className="todo-form" onSubmit={submit} aria-describedby={error ? errorId : undefined}>
-      <h3>{todo ? "Edit to-do" : "Add a to-do"}</h3>
       <fieldset disabled={pending}>
         <label>Title <input name="title" defaultValue={todo?.title} required /></label>
         <label>Details <textarea name="description" defaultValue={todo?.description} rows={3} /></label>
@@ -39,8 +38,8 @@ export default function TodoForm({ todo, pending, error, onSave, onCancel }: Tod
           <label>Due date <input name="dueDate" type="date" defaultValue={todo?.dueDate} /></label>
         </div>
         <div className="todo-actions">
-          <button className="home-login" type="submit">{todo ? "Save changes" : "Add to-do"}</button>
-          {todo && <button className="home-login" type="button" onClick={onCancel}>Cancel</button>}
+          <button className="app-button app-button-primary" type="submit">{todo ? "Save changes" : "Add to-do"}</button>
+          <button className="app-button" type="button" onClick={onCancel}>Cancel</button>
         </div>
       </fieldset>
       {error && <p id={errorId} role="alert">{error}</p>}

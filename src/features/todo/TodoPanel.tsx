@@ -6,7 +6,8 @@ import { firestoreTodoStore } from "./firestoreTodoStore";
 import type { Todo, TodoInput } from "./model";
 import { TodoService } from "./service";
 import { visibleTodos, type SortOrder, type TodoFilter } from "./sorting";
-import TodoForm from "./TodoForm";
+import TodoDialog from "./TodoDialog";
+import { useToast } from "../../components/toastContext";
 import "./todo.css";
 
 type Listing = { status: "loading" | "failed" } | { status: "ready"; todos: Todo[] };
@@ -16,10 +17,11 @@ export default function TodoPanel({ uid }: { uid: string }) {
   const inFlight = useRef(false);
   const [list, setList] = useState<Listing>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
-  const [editing, setEditing] = useState<Todo | undefined>();
+  const [editor, setEditor] = useState<{ todo?: Todo; trigger: HTMLElement } | null>(null);
+  const addButton = useRef<HTMLButtonElement>(null);
+  const { notify } = useToast();
   const [pending, setPending] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
   const [order, setOrder] = useState<SortOrder>("created");
   const [filter, setFilter] = useState<TodoFilter>("all");
 
@@ -42,51 +44,63 @@ export default function TodoPanel({ uid }: { uid: string }) {
     };
   }, [uid, attempt]);
 
-  async function run(
-    task: (current: TodoService) => Promise<TodoResult>,
-    setError: (message: string | null) => void,
-  ) {
-    if (!service.current || inFlight.current) return false;
+  async function run(task: (current: TodoService) => Promise<TodoResult>) {
+    if (!service.current || inFlight.current) return;
     inFlight.current = true;
     setPending(true);
-    setError(null);
     try {
-      const result = await task(service.current);
-      if ("message" in result) setError(result.message);
-      return result.status === "saved";
+      return await task(service.current);
     } finally {
       inFlight.current = false;
       setPending(false);
     }
   }
 
-  function selectForEdit(todo?: Todo) {
+  function openEditor(trigger: HTMLElement, todo?: Todo) {
     setFormError(null);
-    setEditing(todo);
+    setEditor({ todo, trigger });
   }
 
   async function save(input: TodoInput) {
+    if (!editor || inFlight.current) return;
+    setFormError(null);
+    const editing = editor.todo;
     const current = editing && list.status === "ready"
       ? list.todos.find((todo) => todo.id === editing.id)
-      : editing;
+      : undefined;
     if (editing && !current) {
       setFormError("This to-do no longer exists.");
-      return false;
+      return;
     }
-    const saved = await run((currentService) => currentService.save(input, current), setFormError);
-    if (saved) selectForEdit();
-    return saved;
+    const result = await run((currentService) => currentService.save(input, current));
+    if (result?.status === "invalid") setFormError(result.message);
+    if (result?.status === "failed") notify(result.message, "error");
+    if (result?.status === "saved") {
+      setEditor(null);
+      notify(editing ? "To-do updated." : "To-do added.", "success");
+    }
   }
 
   async function remove(todo: Todo) {
     if (!window.confirm("Delete this to-do?")) return;
-    const removed = await run((currentService) => currentService.remove(todo), setActionError);
-    if (removed && editing?.id === todo.id) selectForEdit();
+    const result = await run((current) => current.remove(todo));
+    if (result?.status === "failed") notify(result.message, "error");
+    if (result?.status === "saved") notify("To-do deleted.", "success");
+  }
+
+  async function toggle(todo: Todo) {
+    const result = await run((current) => current.setCompleted(todo, !todo.completed));
+    if (result?.status === "failed") notify(result.message, "error");
   }
 
   return (
     <section className="todo-panel" aria-labelledby="todos-title">
-      <h2 id="todos-title">To-dos</h2>
+      <header className="todo-heading">
+        <h2 id="todos-title">To-dos</h2>
+        <button ref={addButton} type="button" className="app-button app-button-primary"
+          disabled={list.status !== "ready" || pending}
+          onClick={(event) => openEditor(event.currentTarget)}>Add to-do</button>
+      </header>
       {list.status === "loading" && <p role="status">Loading your to-dos…</p>}
       {list.status === "failed" && (
         <>
@@ -99,9 +113,7 @@ export default function TodoPanel({ uid }: { uid: string }) {
       )}
       {list.status === "ready" && (
         <>
-          <TodoForm key={editing?.id ?? "new"} todo={editing} pending={pending}
-            error={formError} onSave={save} onCancel={() => selectForEdit()} />
-          <div className="todo-fields">
+          <div className="todo-fields todo-toolbar">
             <label>Sort by <select value={order} onChange={(event) => setOrder(event.target.value as SortOrder)}>
               <option value="created">Newest first</option>
               <option value="due">Due date</option>
@@ -113,14 +125,15 @@ export default function TodoPanel({ uid }: { uid: string }) {
               <option value="completed">Completed</option>
             </select></label>
           </div>
-          {pending && <p role="status">Saving changes…</p>}
-          {actionError && <p role="alert">{actionError}</p>}
+          {pending && !editor && <p role="status">Saving changes…</p>}
           <TodoList todos={visibleTodos(list.todos, order, filter)} pending={pending}
-            onEdit={selectForEdit} onDelete={remove} onToggle={(todo) => {
-              void run((current) => current.setCompleted(todo, !todo.completed), setActionError);
-            }} />
+            onEdit={(todo, trigger) => openEditor(trigger, todo)} onDelete={remove} onToggle={toggle} />
         </>
       )}
+      {editor && <TodoDialog
+        todo={editor.todo} pending={pending} error={formError} onSave={save}
+        onDismiss={() => setEditor(null)} returnFocus={editor.trigger} fallbackFocus={addButton}
+      />}
     </section>
   );
 }
@@ -128,7 +141,7 @@ export default function TodoPanel({ uid }: { uid: string }) {
 type TodoListProps = {
   todos: Todo[];
   pending: boolean;
-  onEdit: (todo: Todo) => void;
+  onEdit: (todo: Todo, trigger: HTMLElement) => void;
   onDelete: (todo: Todo) => void;
   onToggle: (todo: Todo) => void;
 };
@@ -138,18 +151,22 @@ function TodoList({ todos, pending, onEdit, onDelete, onToggle }: TodoListProps)
   return (
     <ul className="todo-list">
       {todos.map((todo) => (
-        <li key={todo.id}>
-          <h3>{todo.title}</h3>
-          {todo.description && <p className="todo-description">{todo.description}</p>}
-          <p>{todo.completed ? "Completed" : "Incomplete"} · {todo.priority} priority
-            {todo.dueDate && <> · Due <time dateTime={todo.dueDate}>{todo.dueDate}</time></>}
-          </p>
+        <li key={todo.id} className="todo-row" data-completed={todo.completed}>
+          <div className="todo-row-content">
+            <h3>{todo.title}</h3>
+            {todo.description && <p className="todo-description">{todo.description}</p>}
+            <p className="todo-meta">
+              <span className="todo-status">{todo.completed ? "Completed" : "Incomplete"}</span>
+              <span data-priority={todo.priority}>{todo.priority} priority</span>
+              {todo.dueDate && <span>Due <time dateTime={todo.dueDate}>{todo.dueDate}</time></span>}
+            </p>
+          </div>
           <div className="todo-actions">
-            <button type="button" className="home-login" disabled={pending} onClick={() => onToggle(todo)}>
+            <button type="button" className="app-button app-button-primary" disabled={pending} onClick={() => onToggle(todo)}>
               {todo.completed ? "Reopen" : "Mark complete"}
             </button>
-            <button type="button" className="home-login" disabled={pending || todo.completed} onClick={() => onEdit(todo)}>Edit</button>
-            <button type="button" className="home-login" disabled={pending} onClick={() => onDelete(todo)}>Delete</button>
+            <button type="button" className="app-button" disabled={pending || todo.completed} onClick={(event) => onEdit(todo, event.currentTarget)}>Edit</button>
+            <button type="button" className="app-button app-button-danger" disabled={pending} onClick={() => onDelete(todo)}>Delete</button>
           </div>
         </li>
       ))}

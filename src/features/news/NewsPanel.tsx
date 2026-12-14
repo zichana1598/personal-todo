@@ -23,30 +23,34 @@ export default function NewsPanel({ bookmarkAction }: { bookmarkAction: (article
   return (
     <section className="todo-panel news-panel" aria-labelledby="news-title">
       <h2 id="news-title">News</h2>
-      <label>Provider
-        <select value={provider.id} onChange={(event) => {
-          const next = newsProviders.find((candidate) => candidate.id === event.target.value);
-          if (next) setProvider(next);
-        }}>
-          {newsProviders.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
-        </select>
-      </label>
-      <ProviderFeed key={provider.id} provider={provider} bookmarkAction={bookmarkAction} />
+      <ProviderFeed key={provider.id} provider={provider} bookmarkAction={bookmarkAction} onSelectProvider={setProvider} />
     </section>
   );
 }
 
-function ProviderFeed({ provider, bookmarkAction }: {
-  provider: NewsProvider; bookmarkAction: (article: Article) => ReactNode;
+function ProviderFeed({ provider, bookmarkAction, onSelectProvider }: {
+  provider: NewsProvider;
+  bookmarkAction: (article: Article) => ReactNode;
+  onSelectProvider: (provider: NewsProvider) => void;
 }) {
   const [feedId, setFeedId] = useState(provider.feeds[0].id);
   return (
     <>
-      <label>Feed
-        <select value={feedId} onChange={(event) => setFeedId(event.target.value)}>
-          {provider.feeds.map((feed) => <option key={feed.id} value={feed.id}>{feed.label}</option>)}
-        </select>
-      </label>
+      <div className="news-toolbar">
+        <label>Provider
+          <select value={provider.id} onChange={(event) => {
+            const next = newsProviders.find((candidate) => candidate.id === event.target.value);
+            if (next) onSelectProvider(next);
+          }}>
+            {newsProviders.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+          </select>
+        </label>
+        <label>Feed
+          <select value={feedId} onChange={(event) => setFeedId(event.target.value)}>
+            {provider.feeds.map((feed) => <option key={feed.id} value={feed.id}>{feed.label}</option>)}
+          </select>
+        </label>
+      </div>
       <FeedArticles key={feedId} provider={provider} feedId={feedId} bookmarkAction={bookmarkAction} />
     </>
   );
@@ -74,7 +78,7 @@ function FeedArticles({ provider, feedId, bookmarkAction }: {
   if (listing.status === "failed") return (
     <div>
       <p role="alert">Could not load {provider.name}. Try again.</p>
-      <button type="button" className="home-login" onClick={retry}>Retry</button>
+      <button type="button" className="app-button" onClick={retry}>Retry</button>
     </div>
   );
 
@@ -82,13 +86,13 @@ function FeedArticles({ provider, feedId, bookmarkAction }: {
     <>
       {listing.feed.partial && <div>
         <p role="status">Some articles could not be loaded.</p>
-        <button type="button" className="home-login" onClick={retry}>Retry</button>
+        <button type="button" className="app-button" onClick={retry}>Retry</button>
       </div>}
       {listing.feed.articles.length ? (
-        <ul className="todo-list">
+        <ul className="news-list">
           {listing.feed.articles.map((article) => (
             <li key={JSON.stringify([article.providerId, article.externalId])}>
-              <ArticleDetails article={article} />
+              <div className="news-item-copy"><ArticleDetails article={article} /></div>
               {bookmarkAction(article)}
             </li>
           ))}
